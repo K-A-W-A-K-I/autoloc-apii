@@ -10,6 +10,7 @@ import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IReservationRepository extends JpaRepository<Reservation, Long> {
@@ -24,4 +25,6 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
            "(r.dateDebut BETWEEN :dateDebut AND :dateFin OR " +
            "r.dateFin BETWEEN :dateDebut AND :dateFin)")
     List<Reservation> findConflictingReservations(Vehicule vehicule, LocalDate dateDebut, LocalDate dateFin);
+    
+    Optional<Reservation> findByDateDebutAndDateFin(LocalDate dateDebut, LocalDate dateFin);
 }
