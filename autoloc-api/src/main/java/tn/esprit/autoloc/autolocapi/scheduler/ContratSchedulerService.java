@@ -42,11 +42,12 @@ public class ContratSchedulerService {
         // Récupérer tous les contrats actifs
         List<Contrat> tousLesContrats = contratRepository.findAll();
         
-        // Filtrer les contrats expirant dans les 48 prochaines heures
+        // Filtrer les contrats dont la réservation expire dans les 48 prochaines heures
         List<Contrat> contratsExpireSous48h = tousLesContrats.stream()
-                .filter(contrat -> contrat.getDateFin() != null)
+                .filter(contrat -> contrat.getReservation() != null)
+                .filter(contrat -> contrat.getReservation().getDateFin() != null)
                 .filter(contrat -> {
-                    LocalDate dateFin = contrat.getDateFin();
+                    LocalDate dateFin = contrat.getReservation().getDateFin();
                     // Le contrat expire entre maintenant et dans 48h
                     return !dateFin.isBefore(aujourdhui) && !dateFin.isAfter(dans48h);
                 })
@@ -58,12 +59,13 @@ public class ContratSchedulerService {
             log.warn("⚠️ {} contrat(s) expire(nt) dans les 48 prochaines heures:", contratsExpireSous48h.size());
             
             for (Contrat contrat : contratsExpireSous48h) {
-                long joursRestants = ChronoUnit.DAYS.between(aujourdhui, contrat.getDateFin());
-                log.warn("  - Contrat ID: {} | Date fin: {} | Jours restants: {} | Réservation ID: {}",
-                        contrat.getId(),
-                        contrat.getDateFin(),
+                LocalDate dateFin = contrat.getReservation().getDateFin();
+                long joursRestants = ChronoUnit.DAYS.between(aujourdhui, dateFin);
+                log.warn("  - Contrat ID: {} | Date fin réservation: {} | Jours restants: {} | Réservation ID: {}",
+                        contrat.getIdContrat(),
+                        dateFin,
                         joursRestants,
-                        contrat.getReservation() != null ? contrat.getReservation().getId() : "N/A");
+                        contrat.getReservation().getIdReservation());
             }
         }
         

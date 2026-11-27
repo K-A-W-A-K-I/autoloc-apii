@@ -68,7 +68,7 @@ public class VehiculeSchedulerService {
                 reservationsTerminees++;
                 
                 log.info("  - Réservation ID: {} | Date fin: {} | Statut: TERMINEE",
-                        reservation.getId(),
+                        reservation.getIdReservation(),
                         reservation.getDateFin());
                 
                 // Libérer le véhicule associé
@@ -80,7 +80,7 @@ public class VehiculeSchedulerService {
                     vehiculesLiberes++;
                     
                     log.info("    → Véhicule ID: {} | Immatriculation: {} | Statut: {} → DISPONIBLE",
-                            vehicule.getId(),
+                            vehicule.getIdVehicule(),
                             vehicule.getImmatriculation(),
                             ancienStatut);
                 }
