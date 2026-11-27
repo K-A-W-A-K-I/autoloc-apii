@@ -46,9 +46,9 @@ public class VehiculeSchedulerService {
         
         LocalDate aujourdhui = LocalDate.now();
         
-        // Récupérer toutes les réservations actives (EN_COURS) dont la date de fin est passée
+        // Récupérer toutes les réservations confirmées dont la date de fin est passée
         List<Reservation> reservationsATerminer = reservationRepository.findAll().stream()
-                .filter(reservation -> reservation.getStatut() == StatutReservation.EN_COURS)
+                .filter(reservation -> reservation.getStatut() == StatutReservation.CONFIRMEE)
                 .filter(reservation -> reservation.getDateFin() != null)
                 .filter(reservation -> reservation.getDateFin().isBefore(aujourdhui))
                 .toList();

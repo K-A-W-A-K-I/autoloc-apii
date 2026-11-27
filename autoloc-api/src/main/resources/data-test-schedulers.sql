@@ -31,7 +31,7 @@ VALUES (
     DATE_ADD(CURDATE(), INTERVAL 1 DAY),    -- Expire demain (< 48h)
     'TEST-SCHEDULER',
     'TEST-SCHEDULER',
-    'EN_COURS',
+    'CONFIRMEE',
     @clientContratId,
     @vehiculeContratId
 );
@@ -54,7 +54,7 @@ VALUES (
     DATE_ADD(CURDATE(), INTERVAL 2 DAY),    -- Expire dans 2 jours (= 48h)
     'TEST-SCHEDULER',
     'TEST-SCHEDULER',
-    'EN_COURS',
+    'CONFIRMEE',
     @clientContratId,
     @vehiculeContratId
 );
@@ -77,7 +77,7 @@ VALUES (
     DATE_ADD(CURDATE(), INTERVAL 5 DAY),    -- Expire dans 5 jours (> 48h)
     'TEST-SCHEDULER',
     'TEST-SCHEDULER',
-    'EN_COURS',
+    'CONFIRMEE',
     @clientContratId,
     @vehiculeContratId
 );
@@ -119,7 +119,7 @@ VALUES (
     DATE_SUB(CURDATE(), INTERVAL 1 DAY),    -- Hier (date passée)
     'TEST-SCHEDULER',
     'TEST-SCHEDULER',
-    'EN_COURS',                              -- Statut EN_COURS (sera changé à TERMINEE)
+    'CONFIRMEE',                             -- Statut CONFIRMEE (sera changé à TERMINEE)
     @clientVehiculeId,
     @vehiculeTest1Id
 );
@@ -133,7 +133,7 @@ VALUES (
     DATE_SUB(CURDATE(), INTERVAL 3 DAY),    -- Il y a 3 jours (date passée)
     'TEST-SCHEDULER',
     'TEST-SCHEDULER',
-    'EN_COURS',                              -- Statut EN_COURS (sera changé à TERMINEE)
+    'CONFIRMEE',                             -- Statut CONFIRMEE (sera changé à TERMINEE)
     @clientVehiculeId,
     @vehiculeTest2Id
 );
@@ -147,7 +147,7 @@ VALUES (
     DATE_ADD(CURDATE(), INTERVAL 3 DAY),    -- Dans 3 jours (date future)
     'TEST-SCHEDULER',
     'TEST-SCHEDULER',
-    'EN_COURS',                              -- EN_COURS mais date pas passée
+    'CONFIRMEE',                             -- CONFIRMEE mais date pas passée
     @clientVehiculeId,
     @vehiculeTest1Id
 );
@@ -184,7 +184,7 @@ SELECT
     v.immatriculation,
     v.statut AS vehicule_statut,
     CASE 
-        WHEN r.date_fin < CURDATE() AND r.statut = 'EN_COURS' THEN '✅ Sera traitée'
+        WHEN r.date_fin < CURDATE() AND r.statut = 'CONFIRMEE' THEN '✅ Sera traitée'
         ELSE '❌ Ne sera pas traitée'
     END AS sera_traitee
 FROM reservation r
@@ -207,7 +207,7 @@ SELECT
     ) AS contrats,
     CONCAT(
         '- ',
-        (SELECT COUNT(*) FROM reservation WHERE lieu_depart = 'TEST-SCHEDULER' AND statut = 'EN_COURS' AND date_fin < CURDATE()),
+        (SELECT COUNT(*) FROM reservation WHERE lieu_depart = 'TEST-SCHEDULER' AND statut = 'CONFIRMEE' AND date_fin < CURDATE()),
         ' réservation(s) à terminer'
     ) AS reservations,
     CONCAT(
@@ -220,7 +220,7 @@ SELECT
 -- NOTES
 -- =================================================================
 -- Après exécution du VehiculeSchedulerService :
--- - Les réservations avec date_fin < CURDATE() passeront à statut TERMINEE
+-- - Les réservations avec date_fin < CURDATE() et statut CONFIRMEE passeront à TERMINEE
 -- - Les véhicules associés passeront à statut DISPONIBLE
 --
 -- Après exécution du ContratSchedulerService :
@@ -228,5 +228,5 @@ SELECT
 --
 -- Pour retester, vous pouvez réexécuter ce script ou modifier les dates :
 -- UPDATE reservation SET date_fin = DATE_ADD(CURDATE(), INTERVAL 1 DAY) WHERE id_reservation = X;
--- UPDATE reservation SET date_fin = DATE_SUB(CURDATE(), INTERVAL 1 DAY), statut = 'EN_COURS' WHERE id_reservation = Y;
+-- UPDATE reservation SET date_fin = DATE_SUB(CURDATE(), INTERVAL 1 DAY), statut = 'CONFIRMEE' WHERE id_reservation = Y;
 -- =================================================================
