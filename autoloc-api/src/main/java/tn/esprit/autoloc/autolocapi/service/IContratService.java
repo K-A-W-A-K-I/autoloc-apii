@@ -14,4 +14,8 @@ public interface IContratService {
     ContratDTO update(Long id, ContratDTO contratDTO);
 
     void deleteById(Long id);
+
+    List<ContratDTO> findByClientNomEtPrenom(String nom, String prenom);
+
+    List<ContratDTO> findArrivantAEcheance(int heures);
 }

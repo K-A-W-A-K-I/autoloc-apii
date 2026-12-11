@@ -2,6 +2,8 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
@@ -9,6 +11,7 @@ import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.autolocapi.web.mapper.VehiculeMapper;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -71,5 +74,19 @@ public class VehiculeServiceImpl implements IVehiculeService {
             throw new ResourceNotFoundException("Vehicule", id);
         }
         vehiculeRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findDisponiblesPourPeriode(
+            String ville,
+            CategorieVehicule categorie,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
+        }
+        return vehiculeMapper.toDTOList(
+                vehiculeRepository.findDisponiblesPourPeriode(ville, categorie, dateDebut, dateFin));
     }
 }

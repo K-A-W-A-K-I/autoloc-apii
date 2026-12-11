@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface IReservationService {
@@ -10,4 +11,10 @@ public interface IReservationService {
     List<ReservationDTO> findAll();
     ReservationDTO update(Long id, ReservationDTO reservationDTO);
     void deleteById(Long id);
+
+    List<ReservationDTO> findByClientEtVehicule(
+            Long clientId,
+            Long vehiculeId,
+            LocalDate dateFinMin,
+            LocalDate dateFinMax);
 }

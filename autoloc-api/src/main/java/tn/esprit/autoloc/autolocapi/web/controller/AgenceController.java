@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ChiffreAffairesAgenceDTO;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -72,5 +74,17 @@ public class AgenceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
         agenceService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les agences ayant un contrat au-dessus du montant")
+    @GetMapping("/recherche/montant-contrat")
+    public List<AgenceDTO> findByMontantContratSuperieur(@RequestParam BigDecimal montant) {
+        return agenceService.findByMontantContratSuperieur(montant);
+    }
+
+    @Operation(summary = "Calculer le chiffre d'affaires de chaque agence")
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesAgenceDTO> findChiffreAffairesParAgence() {
+        return agenceService.findChiffreAffairesParAgence();
     }
 }

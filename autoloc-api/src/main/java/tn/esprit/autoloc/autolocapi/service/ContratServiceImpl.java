@@ -1,9 +1,12 @@
 package tn.esprit.autoloc.autolocapi.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.autolocapi.domain.Contrat;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
@@ -70,5 +73,24 @@ public class ContratServiceImpl implements IContratService {
             throw new ResourceNotFoundException("Contrat", id);
         }
         contratRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findByClientNomEtPrenom(String nom, String prenom) {
+        return contratMapper.toDTOList(
+                contratRepository.findByReservation_Client_NomAndReservation_Client_Prenom(nom, prenom));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findArrivantAEcheance(int heures) {
+        if (heures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être strictement positif");
+        }
+        ZonedDateTime maintenant = ZonedDateTime.now();
+        LocalDate dateFinExclusive = maintenant.plusHours(heures).toLocalDate();
+        return contratMapper.toDTOList(
+                contratRepository.findArrivantAEcheance(maintenant.toLocalDate(), dateFinExclusive));
     }
 }

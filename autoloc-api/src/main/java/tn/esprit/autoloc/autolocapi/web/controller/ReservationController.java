@@ -6,12 +6,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import tn.esprit.autoloc.autolocapi.service.IReservationService;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -72,5 +74,16 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant de la réservation") @PathVariable Long id) {
         reservationService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les réservations par client, véhicule et dates de fin",
+            description = "L'intervalle des dates de fin est inclusif. Les résultats sont triés par date de fin décroissante.")
+    @GetMapping("/recherche/client-vehicule")
+    public List<ReservationDTO> findByClientEtVehicule(
+            @RequestParam Long clientId,
+            @RequestParam Long vehiculeId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinMin,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinMax) {
+        return reservationService.findByClientEtVehicule(clientId, vehiculeId, dateFinMin, dateFinMax);
     }
 }

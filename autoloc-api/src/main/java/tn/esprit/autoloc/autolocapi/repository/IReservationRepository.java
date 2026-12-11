@@ -17,6 +17,9 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
     List<Reservation> findByClient(Client client);
     List<Reservation> findByVehicule(Vehicule vehicule);
     List<Reservation> findByStatut(StatutReservation statut);
+
+    List<Reservation> findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long clientId, Long vehiculeId, LocalDate dateFinMin, LocalDate dateFinMax);
     
     @Query("SELECT r FROM Reservation r WHERE r.client = :client AND r.statut = :statut")
     List<Reservation> findByClientAndStatut(Client client, StatutReservation statut);

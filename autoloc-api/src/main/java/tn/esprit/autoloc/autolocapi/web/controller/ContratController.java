@@ -73,4 +73,17 @@ public class ContratController {
     public void deleteById(@Parameter(description = "Identifiant du contrat") @PathVariable Long id) {
         contratService.deleteById(id);
     }
+
+    @Operation(summary = "Lister les contrats par nom et prénom du client")
+    @GetMapping("/recherche/client")
+    public List<ContratDTO> findByClientNomEtPrenom(@RequestParam String nom, @RequestParam String prenom) {
+        return contratService.findByClientNomEtPrenom(nom, prenom);
+    }
+
+    @Operation(summary = "Lister les contrats valides arrivant à échéance sous N heures",
+            description = "La fin de la réservation est atteinte à minuit après sa date de fin, dans le fuseau horaire du serveur.")
+    @GetMapping("/echeances")
+    public List<ContratDTO> findArrivantAEcheance(@RequestParam int heures) {
+        return contratService.findArrivantAEcheance(heures);
+    }
 }

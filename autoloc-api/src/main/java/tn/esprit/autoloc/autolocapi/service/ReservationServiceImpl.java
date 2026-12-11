@@ -2,12 +2,14 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationDTO;
 import tn.esprit.autoloc.autolocapi.web.mapper.ReservationMapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -71,5 +73,21 @@ public class ReservationServiceImpl implements IReservationService {
             throw new ResourceNotFoundException("Reservation", id);
         }
         reservationRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationDTO> findByClientEtVehicule(
+            Long clientId,
+            Long vehiculeId,
+            LocalDate dateFinMin,
+            LocalDate dateFinMax) {
+        if (dateFinMax.isBefore(dateFinMin)) {
+            throw new IllegalArgumentException("La date maximale doit être supérieure ou égale à la date minimale");
+        }
+        List<Reservation> reservations =
+                reservationRepository.findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateFinMin, dateFinMax);
+        return reservationMapper.toDTOList(reservations);
     }
 }

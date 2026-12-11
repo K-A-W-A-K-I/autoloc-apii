@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import tn.esprit.autoloc.autolocapi.service.IClientService;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientNombreReservationsDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.ClientDTO;
 
 import java.util.List;
@@ -72,5 +73,11 @@ public class ClientController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
         clientService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les cinq clients ayant le plus de réservations")
+    @GetMapping("/top-reservations")
+    public List<ClientNombreReservationsDTO> findTop5ParNombreReservations() {
+        return clientService.findTop5ParNombreReservations();
     }
 }
